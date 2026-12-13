@@ -1,0 +1,113 @@
+# ai-webber
+
+A small recipe book for starting web applications with [Claude Code](https://claude.com/claude-code).
+
+Each recipe is a Claude Code **skill**: a text file with instructions that Claude follows whenever you start that kind of task. Instead of repeating your preferences in every new project, you write them down once and Claude asks only what is still open.
+
+At the moment there is one recipe:
+
+| Recipe | What it does |
+| --- | --- |
+| [`neue-webapp`](.claude/skills/neue-webapp/SKILL.md) | Starts a new web application: asks which technologies to use, proposes a plan and builds a working skeleton that follows a fixed set of rules. |
+
+## Status
+
+This is work in progress.
+
+- The question rounds have been tried once and corrected where they fell short.
+- Building a complete project from the recipe has **not** been run end to end yet. Expect rough edges and please report what you find.
+
+## Install: copy one file
+
+You do not need to clone this repository. The recipe is a single file, [`SKILL.md`](.claude/skills/neue-webapp/SKILL.md), and it does not depend on anything else here.
+
+Put it in one of these two places:
+
+| Where | Path | Effect |
+| --- | --- | --- |
+| One project or workspace | `<your-folder>/.claude/skills/neue-webapp/SKILL.md` | The recipe is available when Claude Code runs in that folder. |
+| Your user profile | `~/.claude/skills/neue-webapp/SKILL.md` | The recipe is available in every folder on your machine. |
+
+Steps:
+
+1. Open [`SKILL.md`](.claude/skills/neue-webapp/SKILL.md) and download it, or copy its whole content.
+2. Create the folder `.claude/skills/neue-webapp/` in the place you chose.
+3. Save the file there as `SKILL.md`. Keep the folder name `neue-webapp`: it is the name of the command.
+4. Restart Claude Code if the command does not show up.
+
+## Use
+
+Open Claude Code in the folder where the new project should be created. Then either:
+
+- type `/neue-webapp`, or
+- just say that you want to build a new web app. Claude picks up the recipe on its own.
+
+The project is created as a new subfolder of the current folder.
+
+### What happens
+
+1. **Goal.** Claude asks what the app should do and who it is for.
+2. **Questions.** Up to five short rounds of clickable questions. Every question comes with a recommended answer and a one-line reason for each option. Free text is always possible.
+3. **Plan.** Claude sums up the chosen stack, the versions, the folder structure and anything that costs performance. Nothing is created before you confirm.
+4. **Skeleton.** Claude creates the project, a small working example page, the tests, a `README.md` and a `CLAUDE.md` that carries the rules into later sessions.
+5. **Check.** Claude runs `lint`, `test`, `build` and `e2e` once and tells you what could not be verified on your machine.
+
+### What it asks
+
+| Round | Questions | Recommended by default |
+| --- | --- | --- |
+| 1 | Type of app, extra features, where it should run | depends on the app |
+| 2 | Web framework, backend, E2E tests, unit tests | Angular, Node.js, Playwright, Vitest |
+| 3 | Component library, package manager, repository structure, CI | Angular Material, pnpm, monorepo with Nx, CI matching your code host |
+| 4 | Additional languages, i18n library, database, login | Transloco, SQLite |
+| 5 | Database access, cloud provider (only if they apply) | depends on the backend |
+
+For the backend, plain Node.js without a framework is recommended for prototypes and small apps, and NestJS for larger ones.
+
+Claude talks to you in your language. Everything inside the generated project is written in English.
+
+## Rules the recipe always applies
+
+These are never asked. They hold for every project the recipe creates.
+
+- **English only** in code, comments, commit messages and documentation.
+- **Human-readable, documented code**: descriptive names, small functions, a doc comment on everything exported, as few dependencies as possible.
+- **Internationalization from day one**: English first, no hard-coded user-facing text.
+- **End-to-end tests and unit tests** from the start.
+- **A git branch for all work**, with the bare framework skeleton as the first commit on `main`.
+- **A maintained `.gitignore`**, checked before every commit.
+- **No secrets in the code**: configuration lives in `.env`, with a committed `.env.example`.
+- **Database changes only through migrations.**
+- **Latest stable versions**, looked up at creation time instead of taken from memory.
+- **Framework best practices** of the installed version, for example zoneless Angular with signals.
+- **Simple scripts**: `dev`, `build`, `test`, `e2e`, `lint` and `format` are all you need to remember.
+- **Performance**: built in from the start, and Claude tells you before doing anything that costs performance.
+
+## Requirements
+
+- Claude Code
+- Node.js (current LTS) and git
+- The package manager you want to use (pnpm is the default)
+- An internet connection to the package registry
+
+The recipe checks for these before it creates anything and tells you what is missing.
+
+## Make it your own
+
+The recipe is plain Markdown, so you can change it in any editor:
+
+- **Change a default**: move another option to the top of a question and mark it as recommended.
+- **Change a question**: edit, add or remove options. A question can have two to four options.
+- **Add a rule**: add a section under "Fixed rules" and add it to the list of rules that is copied into each project's `CLAUDE.md`.
+
+A changed rule applies to projects created afterwards. Existing projects keep the rules that were copied into their own `CLAUDE.md` when they were created.
+
+## What is in this repository
+
+```text
+.claude/skills/neue-webapp/SKILL.md   the recipe
+.gitignore
+README.md                             this file
+```
+
+Projects created with the recipe inside this folder keep their own git repository and are listed in `.gitignore`, so they do not become part of this one.

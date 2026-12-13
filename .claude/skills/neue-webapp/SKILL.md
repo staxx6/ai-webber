@@ -1,0 +1,308 @@
+---
+name: neue-webapp
+description: Recipe for starting a new web application. Use when the user wants to create or set up a new web app, website, web tool or web project, or types /neue-webapp.
+---
+
+# Start a new web application
+
+Follow this recipe for every new web project.
+
+- Talk to the user in their language (German if they write German). Questions and answer options shown to the user are in that language.
+- Everything that ends up in the project is in **English**: source code, identifiers, comments, commit messages, README, CLAUDE.md and any other AI instructions.
+- Create the new project as a subfolder of the current working directory, unless the user names another location.
+
+## Fixed rules (always apply, never ask)
+
+### Human-readable, documented code
+
+Readable code takes priority over short or clever code.
+
+- Descriptive names for variables, functions and files (`customerList`, not `cl`; `loadOrders()`, not `getData()`).
+- Small functions that each do one thing.
+- Every file starts with a short comment explaining what it is for.
+- Every exported function, class, component and service has a doc comment (JSDoc/TSDoc) describing purpose, parameters and return value.
+- Inline comments explain the **why**, not the what.
+- No clever one-liners, no unnecessary abstractions, no "magic".
+- Folder structure by feature (e.g. `orders/`, `customers/`), not only by technical layer.
+- As few dependencies as possible; justify every additional library in one sentence.
+- Formatter (e.g. Prettier) and linter (e.g. ESLint) are set up from the start.
+- Error messages are understandable for humans.
+
+### Internationalization (i18n) is always included
+
+- Every application supports multiple languages from day one.
+- **English is always the default and source language** and is implemented first.
+- No user-facing text is hard-coded in templates or code; all texts go through translation keys.
+- Further languages are added after English (ask which ones, see round 4).
+
+### End-to-end tests are always included
+
+- Every application gets E2E tests from the start; the framework is asked in round 2.
+- At least one E2E test covers the example page, including switching the language.
+- E2E tests run with one documented command (e.g. `pnpm e2e`, in Nx `pnpm nx e2e web-e2e`).
+
+### Unit tests are always included
+
+- Every piece of logic gets unit tests: services, utility functions, API endpoints and components that do more than display data. The framework is asked in round 2.
+- Logic and its tests are written together and committed together.
+- Test names describe the expected behaviour in plain English (`returns an empty list when no orders exist`).
+- A test file sits next to the file it tests (`orders.service.ts` and `orders.service.spec.ts`).
+- Unit tests run with one documented command (`pnpm test`).
+
+### Always work on a git branch
+
+- Initialize a git repository in the new project if there is none.
+- Create an initial commit on `main` containing only the generated framework skeleton.
+- Then create a working branch (e.g. `feature/initial-setup`) and do all further work there.
+- Commit messages are in English and describe what changed and why.
+
+### The .gitignore is always maintained
+
+- Every repository has a `.gitignore` from the first commit, grouped by topic with a short comment per group.
+- Never committed: dependencies (`node_modules`), build output (`dist`), tool caches (e.g. `.nx`, `.angular`), test output (e.g. `playwright-report`, `test-results`, `coverage`), `.env` files, local database files, logs, editor and operating system files.
+- Always committed: the lock file (e.g. `pnpm-lock.yaml`) and `.env.example`.
+- When a new tool or feature produces new generated files, add them to `.gitignore` in the same commit.
+- Before every commit, run `git status` and check that nothing generated or private is about to be committed.
+- If such a file was committed by mistake, remove it from git (`git rm --cached`) and add it to `.gitignore`.
+- If the new project folder lies inside another git repository, add the folder to that outer repository's `.gitignore`, so the two histories stay separate.
+
+### Secrets never go into the code
+
+- Passwords, API keys, tokens and connection strings are never written into source code, tests, the README or commit messages.
+- If the app has configuration values (usually: as soon as there is a backend), they live in a `.env` file that is listed in `.gitignore`. A committed `.env.example` lists every variable with a placeholder value and a one-line comment.
+- Configuration is then read in one place (a config module) and checked at startup: a missing value stops the app with a clear message that names the variable. An app without configuration (e.g. a static site) gets no `.env` and no config module.
+- Everything shipped to the browser is public, so no secrets in frontend code or frontend environment files.
+- Secrets are never printed to logs.
+- Use built-in env loading where it exists (e.g. Node's `--env-file`, the framework's config module) before adding a library for it.
+
+### Database changes only through migrations
+
+Applies when a database is chosen.
+
+- The table structure is defined in code: in the schema of the chosen database tool (asked in round 5), or, without an ORM, in the SQL migration files themselves.
+- Every change to the structure is a migration file that is committed to git. Never change a database by hand, and never use auto-sync options (e.g. `synchronize: true`).
+- One script, `db:migrate`, applies all open migrations; the README explains it.
+- Local database files (e.g. the SQLite file) are listed in `.gitignore`.
+
+### Always use the latest versions
+
+- Use the **latest stable version** of every framework, library and tool (no beta/RC/next unless the user asks).
+- Do not rely on memory for version numbers: check the current version before installing (e.g. `npm view @angular/core version`) and look up the official docs/release notes if unsure.
+- Scaffold with the latest CLI, run through the chosen package manager, e.g. `pnpm dlx create-nx-workspace@latest`, `pnpm dlx @angular/cli@latest new`, `pnpm create playwright@latest` (with npm: `npx ...@latest`).
+- Use the latest stable version of the package manager itself and pin it in the `packageManager` field of `package.json`. Do not assume Corepack is available: check first, and do not depend on it.
+- Use the current **Node.js LTS** version; record it in `package.json` (`engines`) and an `.nvmrc` file.
+- Avoid deprecated APIs (see also "Framework best practices").
+- If the latest version of one library is not compatible with another, choose the newest compatible combination and tell the user why.
+- In the plan (step 5), list the versions that will be used.
+
+### Framework best practices
+
+- Write every part of the app the way its framework currently recommends: follow the official documentation and style guide of the installed version, not older tutorials and not memory. Look it up when unsure.
+- Use the modern approach consistently. Do not mix it with the older one in the same project.
+- Only stable APIs: nothing marked experimental or developer preview, unless the user asks.
+- If a chosen library does not support the modern approach yet, tell the user before working around it.
+- In the plan (step 5), name the main best practices that will be applied.
+- Angular (check each point against the installed version):
+  - zoneless change detection, no `zone.js`;
+  - signals for all state: `signal`, `computed`, `input()`, `output()`, `model()`, signal queries, and the signal-based APIs for loading data and for forms where they are stable;
+  - RxJS only where an API requires it or for real event streams, converted to signals at the edge (`toSignal`); no state held in subjects;
+  - standalone components, `inject()` instead of constructor injection, built-in control flow (`@if`, `@for`, `@switch`), `@defer` for heavy parts;
+  - lazy-loaded routes.
+- Node.js: ES modules, `async`/`await`, built-in modules (`node:` imports) before third-party packages.
+- Other frameworks: apply the same idea, e.g. the current recommended component and state style from their official docs.
+
+### Simple, self-explaining scripts
+
+- Every common task has exactly one short script in the root `package.json`, with a plain English name:
+
+  | Script | What it does |
+  | --- | --- |
+  | `dev` | start the app (frontend and backend) in development mode |
+  | `build` | build everything for production |
+  | `test` | run the unit tests |
+  | `e2e` | run the end-to-end tests |
+  | `lint` | check the code style |
+  | `format` | format all files |
+
+- If there is a database, add `db:migrate` (apply all open database migrations) in the same style.
+- The user only needs to know `pnpm <script>` (e.g. `pnpm dev`); no tool-specific commands like `nx run-many ...` have to be remembered. The scripts wrap them.
+- No long, cryptic command chains in a script. If a task needs several steps, put them in a small, commented script file (e.g. `scripts/setup-database.mjs`) and call that.
+- The README has a table of all scripts with a one-line explanation each.
+- Scripts work the same on Windows, macOS and Linux: no inline environment variables (`NODE_ENV=production ...`) and no Unix-only commands (`rm -rf`, `cp`); use cross-platform tools or a small Node script instead.
+
+### Always pay attention to performance
+
+- Build for good performance from the start, e.g.:
+  - lazy-load routes/feature areas,
+  - Angular: zoneless change detection with signals, `@defer` for heavy parts, `track` in `@for`,
+  - set bundle size budgets in the build config,
+  - optimized images (`NgOptimizedImage` or equivalent),
+  - backend: avoid N+1 queries, add database indexes for frequent queries, paginate large lists.
+- Prefer small, focused libraries over large ones that are only partly used.
+- **Whenever a choice costs performance, tell the user before doing it**: what costs performance, roughly how much (e.g. bundle size, load time, server load), and a lighter alternative. This applies to answer options in the questions too: mention it in the option's `description`.
+- Mention performance-relevant trade-offs in the plan (step 5).
+
+## Asking questions
+
+Ask all questions with the AskUserQuestion tool (clickable answers), in fixed rounds.
+
+- Do not ask again what the user has already said.
+- **Always make suggestions**: in every question, the recommended option comes first and its label ends with "(Empfohlen)" (or "(Recommended)" when talking English).
+- Every option has a one-sentence `description` explaining why it fits (or does not fit) this project.
+- Every multi-select question has an explicit "none" option (e.g. "No additional feature needed"), so the user never has to type that.
+- Tool limits: max 4 questions per call, 2–4 options per question, `header` max 12 characters. "Other" with free text is added automatically.
+
+## Steps
+
+### Step 1: Understand the goal
+
+First ask in one sentence (plain text, no tool): **What should the application do, and who is it for?**
+
+Then **round 1**, one AskUserQuestion call with three questions:
+
+1. **Type of application** (single select, header "Art")
+   - Static website (info, portfolio, landing page)
+   - Internal tool (for me or a team)
+   - Public app with users
+   - Quick prototype
+2. **Required features** (multi select, `multiSelect: true`, header "Funktionen")
+   - No additional feature needed
+   - Login / user accounts (an admin area counts as this)
+   - Email notifications
+   - File upload
+3. **Where should it run?** (single select, header "Hosting")
+   - Locally on my machine only
+   - Own server / company server
+   - Cloud hosting (e.g. Vercel, Netlify, Azure)
+   - Not sure yet
+
+### Step 2: Choose technologies (round 2)
+
+One AskUserQuestion call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
+
+1. **Web framework** (header "Framework") — default: **Angular**
+   - Angular (Empfohlen)
+   - React (Next.js)
+   - Vue (Nuxt)
+   - Svelte (SvelteKit)
+2. **Backend** (header "Backend") — default: **Node.js**. Skip only for a static website without data.
+   - Plain Node.js without a framework — no dependency, fastest; routing and input checks are written by hand
+   - Node.js with NestJS — structure similar to Angular, more packages
+   - Node.js with Express — small routing framework, one dependency
+   - No backend
+
+   Which one is "(Empfohlen)" depends on the size: plain Node.js for prototypes and small apps, NestJS for larger apps (login, many endpoints, several developers).
+3. **E2E test framework** (header "E2E-Tests")
+   - Playwright (Empfohlen)
+   - Cypress
+   - WebdriverIO
+4. **Unit test framework** (header "Unit-Tests") — one answer for frontend and backend. If the chosen framework does not work well in one of the two (check its current docs), say so in the plan and use the generator's default there.
+   - Vitest (Empfohlen) — fast, little configuration
+   - Jest — widely used, slower
+   - The one the framework's generator sets up by default — no extra setup
+
+### Step 3: Project setup (round 3)
+
+One AskUserQuestion call with four questions:
+
+1. **Component library** (header "UI-Lib") — offer options that match the framework chosen in round 2. For Angular:
+   - Angular Material (Empfohlen)
+   - PrimeNG
+   - Tailwind CSS only (no component library)
+   - Plain CSS
+2. **Package manager** (header "Paketmanager") — default: **pnpm**
+   - pnpm (Empfohlen) — fast, saves disk space, strict about dependencies
+   - npm — comes with Node.js, nothing extra to install
+   - Yarn
+3. **Repository structure** (header "Monorepo") — default: **monorepo with Nx**
+   - Monorepo with Nx (Empfohlen) — frontend, backend and shared code in one repo, with caching and generators
+   - Monorepo with pnpm workspaces only — simpler, no extra tool
+   - Single project (no monorepo) — only for very small apps without a backend
+4. **Automatic checks on every push (CI)** (header "CI") — recommend the option that matches where the code will be hosted; if that is unknown, GitHub Actions.
+   - GitHub Actions (Empfohlen)
+   - GitLab CI
+   - Azure Pipelines
+   - None for now — fine for local prototypes
+
+### Step 4: Details (rounds 4 and 5)
+
+**Round 4.** Only ask what is relevant after rounds 1 to 3:
+
+- **Additional languages** besides English (multi select, header "Sprachen"): None for now (English only), German, French, Spanish.
+- **i18n library**, suggestions matching the framework (for Angular: Transloco (Empfohlen) for switching language at runtime, or @angular/localize).
+- **Database** (header "Datenbank") — default: **SQLite**. Always ask when there is a backend; "no database" is a valid answer.
+  - SQLite (Empfohlen) — a single file, no server needed
+  - PostgreSQL — for larger public apps with many users
+  - Hosted service (e.g. Supabase, Azure SQL)
+  - No database
+- **Login**, only if "Login" was selected: simple own login, external provider (e.g. Auth0, Entra ID), framework-specific solution.
+
+**Round 5.** Follow-up questions that depend on earlier answers. Skip the round if none applies:
+
+- **Database access** (header "DB-Zugriff"), only if a database was chosen in round 4. Offer tools that fit the chosen backend and database, and name the weight of each in its `description` (performance rule). For Node.js:
+  - Drizzle — lightweight, queries read like SQL, migrations included
+  - Prisma — very readable schema file, more tooling, heavier
+  - TypeORM — classic NestJS integration, works with decorators
+  - No ORM — plain SQL through the database driver, plus a small migration script
+
+  Which one is "(Empfohlen)" depends on the backend: "No ORM" for plain Node.js with SQLite (Node's built-in `node:sqlite` module needs no package; check that it works on this machine first), Drizzle otherwise.
+- **Cloud provider** (header "Cloud"), only if "Cloud hosting" was chosen in round 1. Offer only providers that fit the stack: pure static hosts do not fit an app with its own backend server.
+
+### Step 5: Confirm the plan
+
+First check the tools on this machine (`node --version`, `git --version` and the chosen package manager). If one is missing or too old for the chosen frameworks, tell the user what to install and how. Do not install or upgrade system-wide tools without asking.
+
+Before creating any files, summarize in the user's language:
+
+- the project name, which is also the folder name (lowercase with hyphens); suggest one if the user has not given one
+- the chosen stack, package manager and repository structure, one sentence of reasoning each
+- the versions that will be used
+- the test frameworks, the database tool, the CI system and what will be prepared for hosting
+- the main framework best practices that will be applied
+- everything that costs performance, with a lighter alternative
+- the planned folder structure
+- the branch name
+- the first steps
+
+Continue only after the user confirms.
+
+### Step 6: Create the skeleton
+
+Use the chosen package manager for every command (`pnpm add`, `pnpm dlx`, `pnpm run ...`); never mix package managers in one project.
+
+The shell is not interactive, so no command may wait for input:
+
+- Run every generator with all choices passed as flags and with prompts switched off (e.g. `--interactive=false`, `--defaults`, `--nxCloud=skip`). Flag names change between versions, so check `<command> --help` first.
+- Decline optional extras that were not chosen in the questions (e.g. analytics, cloud services).
+- Never leave a dev server running. Let the E2E runner start and stop the app itself (e.g. Playwright's `webServer` setting) and stop every process you started before finishing.
+- Install what the E2E framework needs to run (e.g. the test browsers with `pnpm exec playwright install`).
+
+1. Create the project:
+   - **Nx monorepo**: `create-nx-workspace@latest` with the preset for the chosen framework, then add the backend and E2E with the official Nx plugins (e.g. `@nx/angular`, `@nx/nest`, `@nx/playwright`). Layout: `apps/web`, `apps/api`, `apps/web-e2e`, shared code in `libs/` (e.g. `libs/shared/types` for types used by frontend and backend).
+   - **pnpm workspaces**: root `pnpm-workspace.yaml` with `apps/*` and `libs/*`, each app created with its framework's official CLI.
+   - **Single project**: the framework's official CLI (e.g. `ng new`).
+2. Set up git:
+   - The project needs its own repository. Run `git rev-parse --show-toplevel` inside the new folder: if the result is not the project folder itself (a generator skips `git init` when it runs inside another repository), run `git init -b main` there.
+   - If the project folder lies inside another git repository, add the folder to that outer repository's `.gitignore`.
+   - Make sure the first branch is called `main`, commit the generated skeleton there, then create the working branch.
+3. Set up formatter, linter and `.gitignore`, and the simple root scripts (`dev`, `build`, `test`, `e2e`, `lint`, `format`).
+4. If the app has configuration values: `.env` in `.gitignore`, a committed `.env.example`, and one config module that checks the values at startup.
+5. Set up i18n with English as default language, plus translation files for the other chosen languages.
+6. If a database was chosen: set up the database tool, the schema, the first migration and the `db:migrate` script.
+7. Build a small working example page (with a language switcher) and, if there is a backend, one example endpoint.
+8. Set up the unit test framework and the E2E test framework, each with at least one test for the example.
+9. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build` and `e2e` through the root scripts. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
+10. Prepare hosting according to the round 1 answer. Only create files, never deploy:
+    - **Local only** or **not sure yet**: nothing extra; the README says that deployment is not set up yet.
+    - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
+    - **Cloud hosting**: the configuration file of the provider chosen in round 5.
+11. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured.
+12. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, E2E tests, unit tests, git branch, .gitignore, secrets, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
+13. Verify: run `lint`, `test`, `build` and `e2e` once (the E2E runner starts the app itself). Fix problems before finishing.
+14. Check `git status` against the `.gitignore` rule, then commit on the working branch.
+
+### Step 7: Wrap up
+
+Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step.
+
+Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, or cloud configuration that was never deployed.

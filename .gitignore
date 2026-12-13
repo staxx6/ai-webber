@@ -1,0 +1,11 @@
+# Personal Claude Code settings (differ per machine and user)
+.claude/settings.local.json
+
+# Editor and operating system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Projects created with the recipes keep their own git repository.
+# Add each project folder here when it is created.
