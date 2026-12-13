@@ -99,7 +99,7 @@ Every app can be used by everyone, also with a keyboard only and with a screen r
 
 - Every repository has a `.gitignore` from the first commit, grouped by topic with a short comment per group.
 - Never committed: dependencies (`node_modules`), build output (`dist`), tool caches (e.g. `.nx`, `.angular`), test output (e.g. `playwright-report`, `test-results`, `coverage`), `.env` files, local database files, logs, editor and operating system files, personal AI tool settings (e.g. `.claude/settings.local.json`).
-- Always committed: the lock file (e.g. `pnpm-lock.yaml`), `.env.example` and the AI instructions (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`).
+- Always committed: the lock file (e.g. `pnpm-lock.yaml`), `.env.example` and the AI instructions (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`, `.github/skills/`).
 - When a new tool or feature produces new generated files, add them to `.gitignore` in the same commit.
 - Before every commit, run `git status` and check that nothing generated or private is about to be committed.
 - If such a file was committed by mistake, remove it from git (`git rm --cached`) and add it to `.gitignore`.
@@ -238,7 +238,7 @@ Everything an AI assistant needs to know is committed in the project itself. Who
 - The rules are written out so that they can be followed, not only named: "security" alone is useless, the checklist is what counts. Write them as short bullet points.
 - Only what applies to this project: no Angular points in a Vue project, no database rules without a database, no login rules without a login.
 - The file must make sense on its own: no mention of this recipe, its rounds or its steps.
-- `CLAUDE.md` in the project root starts with the line `@AGENTS.md` (this imports the shared file) and then only contains what is specific to Claude Code, e.g. a pointer to the project skill. Never keep the same rule in both files.
+- `CLAUDE.md` in the project root starts with the line `@AGENTS.md` (this imports the shared file) and then only contains what is specific to Claude Code, e.g. a pointer to the project skill. GitHub Copilot reads `AGENTS.md` directly, so it needs no file of its own: do not add a `.github/copilot-instructions.md`. Never keep the same rule in both files.
 - Length: aim for less than 200 lines in `AGENTS.md`; longer files are followed less reliably. If it does not fit, move the detailed checklist of one area into its own file (e.g. `docs/ai/security.md`). Such a file is not loaded automatically, so the points that always apply stay in `AGENTS.md` in short form, with a line saying when the detailed file must be read.
 - Keep it current, like the `.gitignore`: when a decision changes, a library is added or replaced, a command is added or the folder structure changes, update `AGENTS.md` in the same commit.
 - The files are public: no secrets, no names of persons, no email addresses, no paths of this machine.
@@ -254,21 +254,21 @@ Everything an AI assistant needs to know is committed in the project itself. Who
 6. Run `lint`, `test`, `build`, `e2e` and the dependency audit, and fix what fails.
 7. Commit on the feature branch. Do not merge or push unless asked.
 
-Project skill for Claude Code: `.claude/skills/new-feature/SKILL.md`, committed, so everyone who opens the project with Claude Code can type `/new-feature`.
+Project skill `new-feature`, committed in two identical copies because the tools read different folders: `.claude/skills/new-feature/SKILL.md` for Claude Code and `.github/skills/new-feature/SKILL.md` for GitHub Copilot. Everyone who opens the project with one of them can type `/new-feature`. A change is always made in both copies.
 
-- Frontmatter with `name: new-feature` and a `description` that says when to use it.
+- Frontmatter with `name: new-feature` (it must equal the folder name, or some tools do not load the skill) and a `description` that says when to use it.
 - It is short (about 30 lines): ask what the feature should do and for whom if that is not clear, ask choices as clickable questions with a recommended option first, show the plan and wait for the user's OK, then follow "How to add a feature" in `AGENTS.md`.
 - It does not repeat the rules; it points to `AGENTS.md`. It says that the assistant talks to the user in the user's language and writes everything in the project in English.
 
 ## Asking questions
 
-Ask all questions with the AskUserQuestion tool (clickable answers), in fixed rounds.
+Ask all questions in fixed rounds, with the assistant's own tool for clickable questions (in Claude Code: AskUserQuestion). Without such a tool, or if it has no multi-select, ask each round as a numbered list in a text message and wait for the answer. If the user cannot be asked at all (e.g. an agent that runs unattended), stop after writing the plan of step 5 and build nothing: never build on assumed answers.
 
 - Do not ask again what the user has already said.
 - **Always make suggestions**: in every question, the recommended option comes first and its label ends with "(Recommended)".
 - Every option has a one-sentence `description` explaining why it fits (or does not fit) this project.
 - Every multi-select question has an explicit "none" option (e.g. "No additional feature needed"), so the user never has to type that.
-- Tool limits: max 4 questions per call, 2–4 options per question, `header` max 12 characters. "Other" with free text is added automatically.
+- The field names used here (`header`, `label`, `description`, `multiSelect`) and these limits are those of Claude Code's tool: max 4 questions per call, 2–4 options per question, `header` max 12 characters; "Other" with free text is added automatically. With another assistant, use the matching fields and limits of its tool.
 
 ### Links to third-party tools
 
@@ -324,7 +324,7 @@ The user should be able to read up on every tool that is offered.
 
 First ask in one sentence (plain text, no tool): **What should the application do, and who is it for?**
 
-Then **round 1**, one AskUserQuestion call with four questions:
+Then **round 1**, one call with four questions:
 
 1. **Type of application** (single select, header "Type")
    - Static website (info, portfolio, landing page)
@@ -350,7 +350,7 @@ Then **round 1**, one AskUserQuestion call with four questions:
 
 ### Step 2: Choose technologies (round 2)
 
-One AskUserQuestion call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
+One call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
 
 1. **Web framework** (header "Framework") — default: **Angular**
    - Angular (Recommended)
@@ -375,7 +375,7 @@ One AskUserQuestion call with up to four questions. Defaults are recommended fir
 
 ### Step 3: Project setup (round 3)
 
-One AskUserQuestion call with four questions:
+One call with four questions:
 
 1. **Component library** (header "UI library") — offer options that match the framework chosen in round 2. For Angular:
    - Angular Material (Recommended)
@@ -484,13 +484,13 @@ The shell is not interactive, so no command may wait for input:
     - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
     - **Cloud hosting**: the configuration file of the provider chosen in round 5.
 12. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
-13. Write the AI instructions as the rule "The project carries its own AI instructions" says: `AGENTS.md`, a `CLAUDE.md` that imports it, and the project skill `.claude/skills/new-feature/SKILL.md`. Check `AGENTS.md` against the list of fixed rules of this recipe: every rule that applies to the project must be in it as text.
+13. Write the AI instructions as the rule "The project carries its own AI instructions" says: `AGENTS.md`, a `CLAUDE.md` that imports it, and the project skill `new-feature` in both folders. Check `AGENTS.md` against the list of fixed rules of this recipe: every rule that applies to the project must be in it as text.
 14. Verify: run `lint`, `test`, `build` and `e2e` once (the E2E runner starts the app itself), and the package manager's audit command. Fix problems before finishing.
 15. Check `git status` against the `.gitignore` rule, then commit on the working branch.
 
 ### Step 7: Wrap up
 
-Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step. Mention the AI files: `AGENTS.md` holds the rules for every AI tool, and `/new-feature` starts the next feature in Claude Code.
+Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step. Mention the AI files: `AGENTS.md` holds the rules for every AI tool, and `/new-feature` starts the next feature in Claude Code and GitHub Copilot.
 
 Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, cloud configuration that was never deployed, or installing and offline use of a PWA.
 

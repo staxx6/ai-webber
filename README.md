@@ -1,6 +1,6 @@
 # ai-webber
 
-A small recipe book for starting web applications with [Claude Code](https://claude.com/claude-code).
+A small recipe book for starting web applications with [Claude Code](https://claude.com/claude-code). The recipes use the open [Agent Skills](https://agentskills.io) format, so they should also work with GitHub Copilot (see [below](#github-copilot)).
 
 Each recipe is a Claude Code **skill**: a text file with instructions that Claude follows whenever you start that kind of task. Instead of repeating your preferences in every new project, you write them down once and Claude asks only what is still open.
 
@@ -16,6 +16,7 @@ This is work in progress.
 
 - The question rounds have been tried once and corrected where they fell short.
 - Building a complete project from the recipe has **not** been run end to end yet. Expect rough edges and please report what you find.
+- The recipe has only been used with Claude Code. Use with GitHub Copilot follows the Copilot documentation and has **not** been tried.
 
 ## Install: copy one file
 
@@ -35,9 +36,23 @@ Steps:
 3. Save the file there as `SKILL.md`. Keep the folder name `new-webapp`: it is the name of the command.
 4. Restart Claude Code if the command does not show up.
 
+### GitHub Copilot
+
+GitHub Copilot reads the same file, but from other folders. This has not been tried yet; the paths come from the Copilot documentation ([GitHub](https://docs.github.com/en/copilot/concepts/customizations/agent-skills), [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills)).
+
+| Where | Path |
+| --- | --- |
+| One project or workspace | `<your-folder>/.github/skills/new-webapp/SKILL.md` |
+| Your user profile | `~/.copilot/skills/new-webapp/SKILL.md` |
+
+- The folder must be called `new-webapp`, exactly like `name` in the file. Otherwise Copilot does not load the skill and shows no error.
+- Start it with `/new-webapp` in the chat, or just say that you want to build a new web app.
+- The recipe asks its questions with the assistant's tool for clickable questions. Where there is none, it asks them as numbered lists in the chat.
+- The file is long: about 500 lines and roughly 10,000 tokens, twice what the [Agent Skills specification](https://agentskills.io/specification) recommends. It may be followed less reliably than a short skill.
+
 ## Use
 
-Open Claude Code in the folder where the new project should be created. Then either:
+Open Claude Code (or GitHub Copilot in agent mode) in the folder where the new project should be created. Then either:
 
 - type `/new-webapp`, or
 - just say that you want to build a new web app. Claude picks up the recipe on its own.
@@ -91,7 +106,7 @@ These are never asked. They hold for every project the recipe creates.
 
 ## Requirements
 
-- Claude Code
+- Claude Code, or GitHub Copilot with agent skills (not tried yet)
 - Node.js (current LTS) and git
 - The package manager you want to use (pnpm is the default)
 - An internet connection to the package registry
