@@ -152,6 +152,54 @@ Ask all questions with the AskUserQuestion tool (clickable answers), in fixed ro
 - Every multi-select question has an explicit "none" option (e.g. "No additional feature needed"), so the user never has to type that.
 - Tool limits: max 4 questions per call, 2–4 options per question, `header` max 12 characters. "Other" with free text is added automatically.
 
+### Links to third-party tools
+
+The user should be able to read up on every tool that is offered.
+
+- Every option that names a third-party tool ends its `description` with the tool's official link as a plain URL (e.g. "... https://playwright.dev"). The link goes into the `description`, never into the `label`. Do not put the links into a text message before the question instead: the user may only see the question dialog while choosing.
+- Take the link from the table below. For a tool that is not in the table (e.g. UI libraries for React, Vue or Svelte, cloud providers, login providers), look up its official website when asking; for an npm package, `npm view <package> homepage` shows it. Never write a URL from memory. If no official site can be confirmed, use `https://www.npmjs.com/package/<name>`.
+- The plan (step 5) lists every chosen tool with its link, and the project README gets a table of the tools used with their links (step 6).
+
+| Tool | Official link |
+| --- | --- |
+| Angular | <https://angular.dev> |
+| Next.js (React) | <https://nextjs.org> |
+| Nuxt (Vue) | <https://nuxt.com> |
+| SvelteKit (Svelte) | <https://svelte.dev/docs/kit> |
+| Node.js | <https://nodejs.org> |
+| NestJS | <https://nestjs.com> |
+| Express | <https://expressjs.com> |
+| Playwright | <https://playwright.dev> |
+| Cypress | <https://www.cypress.io> |
+| WebdriverIO | <https://webdriver.io> |
+| Vitest | <https://vitest.dev> |
+| Jest | <https://jestjs.io> |
+| Angular Material | <https://material.angular.dev> |
+| PrimeNG | <https://primeng.dev> |
+| Tailwind CSS | <https://tailwindcss.com> |
+| pnpm | <https://pnpm.io> |
+| pnpm workspaces | <https://pnpm.io/workspaces> |
+| npm | <https://docs.npmjs.com> |
+| Yarn | <https://yarnpkg.com> |
+| Nx | <https://nx.dev> |
+| GitHub Actions | <https://docs.github.com/en/actions> |
+| GitLab CI | <https://docs.gitlab.com/ci/> |
+| Azure Pipelines | <https://learn.microsoft.com/en-us/azure/devops/pipelines/> |
+| Transloco | <https://jsverse.gitbook.io/transloco> |
+| @angular/localize | <https://angular.dev/guide/i18n> |
+| SQLite | <https://sqlite.org> |
+| Node.js built-in SQLite module | <https://nodejs.org/api/sqlite.html> |
+| PostgreSQL | <https://www.postgresql.org> |
+| Supabase | <https://supabase.com> |
+| Drizzle | <https://orm.drizzle.team> |
+| Prisma | <https://www.prisma.io> |
+| TypeORM | <https://typeorm.io> |
+| Auth0 | <https://auth0.com> |
+| Microsoft Entra ID | <https://learn.microsoft.com/en-us/entra/> |
+| Docker | <https://www.docker.com> |
+| Prettier | <https://prettier.io> |
+| ESLint | <https://eslint.org> |
+
 ## Steps
 
 ### Step 1: Understand the goal
@@ -257,6 +305,7 @@ Before creating any files, summarize in the user's language:
 - the project name, which is also the folder name (lowercase with hyphens); suggest one if the user has not given one
 - the chosen stack, package manager and repository structure, one sentence of reasoning each
 - the versions that will be used
+- the official link of every chosen third-party tool, so the user can read up on it
 - the test frameworks, the database tool, the CI system and what will be prepared for hosting
 - the main framework best practices that will be applied
 - everything that costs performance, with a lighter alternative
@@ -296,7 +345,7 @@ The shell is not interactive, so no command may wait for input:
     - **Local only** or **not sure yet**: nothing extra; the README says that deployment is not set up yet.
     - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
     - **Cloud hosting**: the configuration file of the provider chosen in round 5.
-11. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured.
+11. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
 12. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, E2E tests, unit tests, git branch, .gitignore, secrets, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
 13. Verify: run `lint`, `test`, `build` and `e2e` once (the E2E runner starts the app itself). Fix problems before finishing.
 14. Check `git status` against the `.gitignore` rule, then commit on the working branch.

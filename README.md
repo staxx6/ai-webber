@@ -57,10 +57,12 @@ The project is created as a new subfolder of the current folder.
 | Round | Questions | Recommended by default |
 | --- | --- | --- |
 | 1 | Type of app, extra features, where it should run | depends on the app |
-| 2 | Web framework, backend, E2E tests, unit tests | Angular, Node.js, Playwright, Vitest |
-| 3 | Component library, package manager, repository structure, CI | Angular Material, pnpm, monorepo with Nx, CI matching your code host |
-| 4 | Additional languages, i18n library, database, login | Transloco, SQLite |
+| 2 | Web framework, backend, E2E tests, unit tests | [Angular](https://angular.dev), [Node.js](https://nodejs.org), [Playwright](https://playwright.dev), [Vitest](https://vitest.dev) |
+| 3 | Component library, package manager, repository structure, CI | [Angular Material](https://material.angular.dev), [pnpm](https://pnpm.io), monorepo with [Nx](https://nx.dev), CI matching your code host |
+| 4 | Additional languages, i18n library, database, login | [Transloco](https://jsverse.gitbook.io/transloco), [SQLite](https://sqlite.org) |
 | 5 | Database access, cloud provider (only if they apply) | depends on the backend |
+
+Every answer that names a third-party tool shows the tool's official link, so you can read up on it before choosing. The plan and the README of the new project list the links of the chosen tools again.
 
 For the backend, plain Node.js without a framework is recommended for prototypes and small apps, and NestJS for larger ones.
 
