@@ -14,7 +14,7 @@ At the moment there is one recipe:
 
 This is work in progress.
 
-- The question rounds have been tried once and corrected where they fell short.
+- An earlier version of the question rounds was tried once and corrected where it fell short. The current text, with all rules added since, has never been run.
 - Building a complete project from the recipe has **not** been run end to end yet. Expect rough edges and please report what you find.
 - The recipe has only been used with Claude Code. Use with GitHub Copilot follows the Copilot documentation and has **not** been tried.
 
@@ -48,7 +48,7 @@ GitHub Copilot reads the same file, but from other folders. This has not been tr
 - The folder must be called `new-webapp`, exactly like `name` in the file. Otherwise Copilot does not load the skill and shows no error.
 - Start it with `/new-webapp` in the chat, or just say that you want to build a new web app.
 - The recipe asks its questions with the assistant's tool for clickable questions. Where there is none, it asks them as numbered lists in the chat.
-- The file is long: about 500 lines and roughly 10,000 tokens, twice what the [Agent Skills specification](https://agentskills.io/specification) recommends. It may be followed less reliably than a short skill.
+- The file is long: about 380 lines and roughly 9,500 tokens, almost twice the 5,000 tokens that the [Agent Skills specification](https://agentskills.io/specification) recommends. It may be followed less reliably than a short skill.
 
 ## Use
 
@@ -75,7 +75,7 @@ The project is created as a new subfolder of the current folder.
 | 2 | Web framework, backend, E2E tests, unit tests | [Angular](https://angular.dev), [Node.js](https://nodejs.org), [Playwright](https://playwright.dev), [Vitest](https://vitest.dev) |
 | 3 | Component library, package manager, repository structure, CI | [Angular Material](https://material.angular.dev), [pnpm](https://pnpm.io), monorepo with [Nx](https://nx.dev), CI matching your code host |
 | 4 | Additional languages, i18n library, database, login | [Transloco](https://jsverse.gitbook.io/transloco), [SQLite](https://sqlite.org) |
-| 5 | Database access, installable app (PWA), cloud provider (only if they apply) | depends on the earlier answers |
+| 5 | Database access, who may use the API, installable app (PWA), cloud provider (only if they apply) | depends on the earlier answers |
 
 Every answer that names a third-party tool shows the tool's official link, so you can read up on it before choosing. The plan and the README of the new project list the links of the chosen tools again.
 
@@ -97,6 +97,7 @@ These are never asked. They hold for every project the recipe creates.
 - **A maintained `.gitignore`**, checked before every commit.
 - **No secrets in the code**: configuration lives in `.env`, with a committed `.env.example`.
 - **Security by default**: input validation, parameterized queries, security headers, strict CORS, request limits and a dependency audit are built in from the first commit. Security wins over convenience and performance, and Claude tells you before doing anything that lowers it. The recipe never claims the result is "secure": it reports what was done and what was not checked.
+- **The server offers an API**: REST with JSON under `/api/v1`, one error format, shared types and a committed [OpenAPI](https://openapis.org) description. The frontend talks to the server only through it. You are asked whether other programs may use it too.
 - **Database changes only through migrations.**
 - **Latest stable versions**, looked up at creation time instead of taken from memory.
 - **Framework best practices** of the installed version, for example zoneless Angular with signals.
