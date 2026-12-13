@@ -8,7 +8,7 @@ At the moment there is one recipe:
 
 | Recipe | What it does |
 | --- | --- |
-| [`neue-webapp`](.claude/skills/neue-webapp/SKILL.md) | Starts a new web application: asks which technologies to use, proposes a plan and builds a working skeleton that follows a fixed set of rules. |
+| [`new-webapp`](.claude/skills/new-webapp/SKILL.md) | Starts a new web application: asks which technologies to use, proposes a plan and builds a working skeleton that follows a fixed set of rules. |
 
 ## Status
 
@@ -19,27 +19,27 @@ This is work in progress.
 
 ## Install: copy one file
 
-You do not need to clone this repository. The recipe is a single file, [`SKILL.md`](.claude/skills/neue-webapp/SKILL.md), and it does not depend on anything else here.
+You do not need to clone this repository. The recipe is a single file, [`SKILL.md`](.claude/skills/new-webapp/SKILL.md), and it does not depend on anything else here.
 
 Put it in one of these two places:
 
 | Where | Path | Effect |
 | --- | --- | --- |
-| One project or workspace | `<your-folder>/.claude/skills/neue-webapp/SKILL.md` | The recipe is available when Claude Code runs in that folder. |
-| Your user profile | `~/.claude/skills/neue-webapp/SKILL.md` | The recipe is available in every folder on your machine. |
+| One project or workspace | `<your-folder>/.claude/skills/new-webapp/SKILL.md` | The recipe is available when Claude Code runs in that folder. |
+| Your user profile | `~/.claude/skills/new-webapp/SKILL.md` | The recipe is available in every folder on your machine. |
 
 Steps:
 
-1. Open [`SKILL.md`](.claude/skills/neue-webapp/SKILL.md) and download it, or copy its whole content.
-2. Create the folder `.claude/skills/neue-webapp/` in the place you chose.
-3. Save the file there as `SKILL.md`. Keep the folder name `neue-webapp`: it is the name of the command.
+1. Open [`SKILL.md`](.claude/skills/new-webapp/SKILL.md) and download it, or copy its whole content.
+2. Create the folder `.claude/skills/new-webapp/` in the place you chose.
+3. Save the file there as `SKILL.md`. Keep the folder name `new-webapp`: it is the name of the command.
 4. Restart Claude Code if the command does not show up.
 
 ## Use
 
 Open Claude Code in the folder where the new project should be created. Then either:
 
-- type `/neue-webapp`, or
+- type `/new-webapp`, or
 - just say that you want to build a new web app. Claude picks up the recipe on its own.
 
 The project is created as a new subfolder of the current folder.
@@ -105,7 +105,7 @@ A changed rule applies to projects created afterwards. Existing projects keep th
 ## What is in this repository
 
 ```text
-.claude/skills/neue-webapp/SKILL.md   the recipe
+.claude/skills/new-webapp/SKILL.md   the recipe
 .gitignore
 README.md                             this file
 ```

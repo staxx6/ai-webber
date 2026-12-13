@@ -1,13 +1,13 @@
 ---
-name: neue-webapp
-description: Recipe for starting a new web application. Use when the user wants to create or set up a new web app, website, web tool or web project, or types /neue-webapp.
+name: new-webapp
+description: Recipe for starting a new web application. Use when the user wants to create or set up a new web app, website, web tool or web project, or types /new-webapp.
 ---
 
 # Start a new web application
 
 Follow this recipe for every new web project.
 
-- Talk to the user in their language (German if they write German). Questions and answer options shown to the user are in that language.
+- Talk to the user in their language. This file is written in English: when asking, translate questions, headers, answer options and "(Recommended)" into the user's language (headers still at most 12 characters).
 - Everything that ends up in the project is in **English**: source code, identifiers, comments, commit messages, README, CLAUDE.md and any other AI instructions.
 - Create the new project as a subfolder of the current working directory, unless the user names another location.
 
@@ -147,7 +147,7 @@ Applies when a database is chosen.
 Ask all questions with the AskUserQuestion tool (clickable answers), in fixed rounds.
 
 - Do not ask again what the user has already said.
-- **Always make suggestions**: in every question, the recommended option comes first and its label ends with "(Empfohlen)" (or "(Recommended)" when talking English).
+- **Always make suggestions**: in every question, the recommended option comes first and its label ends with "(Recommended)".
 - Every option has a one-sentence `description` explaining why it fits (or does not fit) this project.
 - Every multi-select question has an explicit "none" option (e.g. "No additional feature needed"), so the user never has to type that.
 - Tool limits: max 4 questions per call, 2–4 options per question, `header` max 12 characters. "Other" with free text is added automatically.
@@ -160,12 +160,12 @@ First ask in one sentence (plain text, no tool): **What should the application d
 
 Then **round 1**, one AskUserQuestion call with three questions:
 
-1. **Type of application** (single select, header "Art")
+1. **Type of application** (single select, header "Type")
    - Static website (info, portfolio, landing page)
    - Internal tool (for me or a team)
    - Public app with users
    - Quick prototype
-2. **Required features** (multi select, `multiSelect: true`, header "Funktionen")
+2. **Required features** (multi select, `multiSelect: true`, header "Features")
    - No additional feature needed
    - Login / user accounts (an admin area counts as this)
    - Email notifications
@@ -181,7 +181,7 @@ Then **round 1**, one AskUserQuestion call with three questions:
 One AskUserQuestion call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
 
 1. **Web framework** (header "Framework") — default: **Angular**
-   - Angular (Empfohlen)
+   - Angular (Recommended)
    - React (Next.js)
    - Vue (Nuxt)
    - Svelte (SvelteKit)
@@ -191,13 +191,13 @@ One AskUserQuestion call with up to four questions. Defaults are recommended fir
    - Node.js with Express — small routing framework, one dependency
    - No backend
 
-   Which one is "(Empfohlen)" depends on the size: plain Node.js for prototypes and small apps, NestJS for larger apps (login, many endpoints, several developers).
-3. **E2E test framework** (header "E2E-Tests")
-   - Playwright (Empfohlen)
+   Which one is "(Recommended)" depends on the size: plain Node.js for prototypes and small apps, NestJS for larger apps (login, many endpoints, several developers).
+3. **E2E test framework** (header "E2E tests")
+   - Playwright (Recommended)
    - Cypress
    - WebdriverIO
-4. **Unit test framework** (header "Unit-Tests") — one answer for frontend and backend. If the chosen framework does not work well in one of the two (check its current docs), say so in the plan and use the generator's default there.
-   - Vitest (Empfohlen) — fast, little configuration
+4. **Unit test framework** (header "Unit tests") — one answer for frontend and backend. If the chosen framework does not work well in one of the two (check its current docs), say so in the plan and use the generator's default there.
+   - Vitest (Recommended) — fast, little configuration
    - Jest — widely used, slower
    - The one the framework's generator sets up by default — no extra setup
 
@@ -205,21 +205,21 @@ One AskUserQuestion call with up to four questions. Defaults are recommended fir
 
 One AskUserQuestion call with four questions:
 
-1. **Component library** (header "UI-Lib") — offer options that match the framework chosen in round 2. For Angular:
-   - Angular Material (Empfohlen)
+1. **Component library** (header "UI library") — offer options that match the framework chosen in round 2. For Angular:
+   - Angular Material (Recommended)
    - PrimeNG
    - Tailwind CSS only (no component library)
    - Plain CSS
-2. **Package manager** (header "Paketmanager") — default: **pnpm**
-   - pnpm (Empfohlen) — fast, saves disk space, strict about dependencies
+2. **Package manager** (header "Package mgr") — default: **pnpm**
+   - pnpm (Recommended) — fast, saves disk space, strict about dependencies
    - npm — comes with Node.js, nothing extra to install
    - Yarn
 3. **Repository structure** (header "Monorepo") — default: **monorepo with Nx**
-   - Monorepo with Nx (Empfohlen) — frontend, backend and shared code in one repo, with caching and generators
+   - Monorepo with Nx (Recommended) — frontend, backend and shared code in one repo, with caching and generators
    - Monorepo with pnpm workspaces only — simpler, no extra tool
    - Single project (no monorepo) — only for very small apps without a backend
 4. **Automatic checks on every push (CI)** (header "CI") — recommend the option that matches where the code will be hosted; if that is unknown, GitHub Actions.
-   - GitHub Actions (Empfohlen)
+   - GitHub Actions (Recommended)
    - GitLab CI
    - Azure Pipelines
    - None for now — fine for local prototypes
@@ -228,10 +228,10 @@ One AskUserQuestion call with four questions:
 
 **Round 4.** Only ask what is relevant after rounds 1 to 3:
 
-- **Additional languages** besides English (multi select, header "Sprachen"): None for now (English only), German, French, Spanish.
-- **i18n library**, suggestions matching the framework (for Angular: Transloco (Empfohlen) for switching language at runtime, or @angular/localize).
-- **Database** (header "Datenbank") — default: **SQLite**. Always ask when there is a backend; "no database" is a valid answer.
-  - SQLite (Empfohlen) — a single file, no server needed
+- **Additional languages** besides English (multi select, header "Languages"): None for now (English only), German, French, Spanish.
+- **i18n library**, suggestions matching the framework (for Angular: Transloco (Recommended) for switching language at runtime, or @angular/localize).
+- **Database** (header "Database") — default: **SQLite**. Always ask when there is a backend; "no database" is a valid answer.
+  - SQLite (Recommended) — a single file, no server needed
   - PostgreSQL — for larger public apps with many users
   - Hosted service (e.g. Supabase, Azure SQL)
   - No database
@@ -239,13 +239,13 @@ One AskUserQuestion call with four questions:
 
 **Round 5.** Follow-up questions that depend on earlier answers. Skip the round if none applies:
 
-- **Database access** (header "DB-Zugriff"), only if a database was chosen in round 4. Offer tools that fit the chosen backend and database, and name the weight of each in its `description` (performance rule). For Node.js:
+- **Database access** (header "DB access"), only if a database was chosen in round 4. Offer tools that fit the chosen backend and database, and name the weight of each in its `description` (performance rule). For Node.js:
   - Drizzle — lightweight, queries read like SQL, migrations included
   - Prisma — very readable schema file, more tooling, heavier
   - TypeORM — classic NestJS integration, works with decorators
   - No ORM — plain SQL through the database driver, plus a small migration script
 
-  Which one is "(Empfohlen)" depends on the backend: "No ORM" for plain Node.js with SQLite (Node's built-in `node:sqlite` module needs no package; check that it works on this machine first), Drizzle otherwise.
+  Which one is "(Recommended)" depends on the backend: "No ORM" for plain Node.js with SQLite (Node's built-in `node:sqlite` module needs no package; check that it works on this machine first), Drizzle otherwise.
 - **Cloud provider** (header "Cloud"), only if "Cloud hosting" was chosen in round 1. Offer only providers that fit the stack: pure static hosts do not fit an app with its own backend server.
 
 ### Step 5: Confirm the plan
