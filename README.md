@@ -49,7 +49,7 @@ The project is created as a new subfolder of the current folder.
 1. **Goal.** Claude asks what the app should do and who it is for.
 2. **Questions.** Up to five short rounds of clickable questions. Every question comes with a recommended answer and a one-line reason for each option. Free text is always possible.
 3. **Plan.** Claude sums up the chosen stack, the versions, the folder structure and anything that costs performance. Nothing is created before you confirm.
-4. **Skeleton.** Claude creates the project, a small working example page, the tests, a `README.md` and a `CLAUDE.md` that carries the rules into later sessions.
+4. **Skeleton.** Claude creates the project, a small working example page, the tests, a `README.md` and the AI instructions (`AGENTS.md`, `CLAUDE.md` and a `/new-feature` skill) that carry the rules into later sessions and to everyone who clones the project.
 5. **Check.** Claude runs `lint`, `test`, `build` and `e2e` once and tells you what could not be verified on your machine.
 
 ### What it asks
@@ -76,6 +76,7 @@ These are never asked. They hold for every project the recipe creates.
 - **Human-readable, documented code**: descriptive names, small functions, a doc comment on everything exported, as few dependencies as possible.
 - **Internationalization from day one**: English first, no hard-coded user-facing text.
 - **Responsive by default**: every app works from a phone to a wide desktop screen and is tested at both sizes. The main-device question only decides what is designed first.
+- **Accessible by default**: semantic HTML, keyboard use, labels, contrast, with an automated accessibility check in the tests. The recipe never claims the result is "accessible": it reports what was checked.
 - **End-to-end tests and unit tests** from the start.
 - **A git branch for all work**, with the bare framework skeleton as the first commit on `main`.
 - **A maintained `.gitignore`**, checked before every commit.
@@ -84,8 +85,9 @@ These are never asked. They hold for every project the recipe creates.
 - **Database changes only through migrations.**
 - **Latest stable versions**, looked up at creation time instead of taken from memory.
 - **Framework best practices** of the installed version, for example zoneless Angular with signals.
-- **Simple scripts**: `dev`, `build`, `test`, `e2e`, `lint`, `format` and `audit` are all you need to remember.
+- **Simple scripts**: `dev`, `build`, `test`, `e2e`, `lint` and `format` are all you need to remember. `pnpm audit`, which is built into the package manager, checks the dependencies for known security problems.
 - **Performance**: built in from the start, and Claude tells you before doing anything that costs performance.
+- **AI instructions inside the project**: an `AGENTS.md` with every decision, its reason and the rules written out, a `CLAUDE.md` that imports it, and a project skill `/new-feature`. Whoever clones the project gets them, without this recipe.
 
 ## Requirements
 
@@ -102,9 +104,9 @@ The recipe is plain Markdown, so you can change it in any editor:
 
 - **Change a default**: move another option to the top of a question and mark it as recommended.
 - **Change a question**: edit, add or remove options. A question can have two to four options.
-- **Add a rule**: add a section under "Fixed rules" and add it to the list of rules that is copied into each project's `CLAUDE.md`.
+- **Add a rule**: add a section under "Fixed rules". The recipe writes every fixed rule that applies into the `AGENTS.md` of each new project.
 
-A changed rule applies to projects created afterwards. Existing projects keep the rules that were copied into their own `CLAUDE.md` when they were created.
+A changed rule applies to projects created afterwards. Existing projects keep the rules that were written into their own `AGENTS.md` when they were created.
 
 ## What is in this repository
 

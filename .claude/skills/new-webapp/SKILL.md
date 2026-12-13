@@ -8,7 +8,7 @@ description: Recipe for starting a new web application. Use when the user wants 
 Follow this recipe for every new web project.
 
 - Talk to the user in their language. This file is written in English: when asking, translate questions, headers, answer options and "(Recommended)" into the user's language (headers still at most 12 characters).
-- Everything that ends up in the project is in **English**: source code, identifiers, comments, commit messages, README, CLAUDE.md and any other AI instructions.
+- Everything that ends up in the project is in **English**: source code, identifiers, comments, commit messages, README, `AGENTS.md`, `CLAUDE.md` and any other AI instructions.
 - Create the new project as a subfolder of the current working directory, unless the user names another location.
 
 ## Fixed rules (always apply, never ask)
@@ -58,7 +58,24 @@ Installable app (PWA), only when chosen in round 5:
 - Updates: decide how users get a new version (e.g. on the next visit) and describe it in the README.
 - A service worker only runs in a production build, over HTTPS or on `localhost`. Test installing and offline use against the production build. If that cannot be tested on this machine, say so in step 7.
 
+### Accessible by default
+
+Every app can be used by everyone, also with a keyboard only and with a screen reader. This is never asked. The target is the current WCAG at level AA (<https://www.w3.org/WAI/standards-guidelines/wcag/>).
+
+- Semantic HTML first: real buttons, links, headings in order, lists, `main` and `nav`. ARIA attributes only where HTML has no fitting element.
+- Everything works with the keyboard alone, in a logical order, with a clearly visible focus. Dialogs keep the focus inside and give it back when they close.
+- Every form field has a visible label. Error messages are text that is connected to the field, never colour alone.
+- Images that carry meaning have an alternative text (through a translation key); decorative images have an empty one.
+- Text has enough contrast (at least 4.5 to 1 for normal text), and information is never shown by colour alone.
+- The `lang` attribute of the page always matches the language that is currently shown.
+- Animations respect the "reduced motion" setting of the device.
+- Use the accessibility features of the chosen framework and component library instead of rebuilding them (Angular: <https://angular.dev/best-practices/a11y>).
+- Whenever a choice lowers accessibility, tell the user before doing it and name the alternative.
+- Tests: the E2E test of the example page includes an automated accessibility check (with Playwright: <https://playwright.dev/docs/accessibility-testing>; this adds one development dependency), and one test does the main action with the keyboard only.
+- Automated checks only find a part of the problems. Never call the app "accessible" or "WCAG compliant": say what was checked (see step 7).
+
 ### End-to-end tests are always included
+
 - Every application gets E2E tests from the start; the framework is asked in round 2.
 - At least one E2E test covers the example page, including switching the language, at a phone-sized and at a desktop-sized viewport (see "Responsive by default").
 - E2E tests run with one documented command (e.g. `pnpm e2e`, in Nx `pnpm nx e2e web-e2e`).
@@ -81,8 +98,8 @@ Installable app (PWA), only when chosen in round 5:
 ### The .gitignore is always maintained
 
 - Every repository has a `.gitignore` from the first commit, grouped by topic with a short comment per group.
-- Never committed: dependencies (`node_modules`), build output (`dist`), tool caches (e.g. `.nx`, `.angular`), test output (e.g. `playwright-report`, `test-results`, `coverage`), `.env` files, local database files, logs, editor and operating system files.
-- Always committed: the lock file (e.g. `pnpm-lock.yaml`) and `.env.example`.
+- Never committed: dependencies (`node_modules`), build output (`dist`), tool caches (e.g. `.nx`, `.angular`), test output (e.g. `playwright-report`, `test-results`, `coverage`), `.env` files, local database files, logs, editor and operating system files, personal AI tool settings (e.g. `.claude/settings.local.json`).
+- Always committed: the lock file (e.g. `pnpm-lock.yaml`), `.env.example` and the AI instructions (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/`).
 - When a new tool or feature produces new generated files, add them to `.gitignore` in the same commit.
 - Before every commit, run `git status` and check that nothing generated or private is about to be committed.
 - If such a file was committed by mistake, remove it from git (`git rm --cached`) and add it to `.gitignore`.
@@ -115,7 +132,7 @@ Always, for every app:
 
 - Never switch off the framework's protection against script injection. Angular: no `bypassSecurityTrust...`, no `innerHTML` with content that comes from users or from outside.
 - No `eval`, no code built from strings.
-- Dependencies: check them for known vulnerabilities after installing and in CI, with the package manager's audit command (e.g. `pnpm audit`, <https://pnpm.io/cli/audit>), wrapped in a root script `audit`. Fix what can be fixed and tell the user about the rest. If the audit cannot run (e.g. the registry is not reachable), say so; never skip it silently.
+- Dependencies: check them for known vulnerabilities after installing and in CI, with the package manager's audit command (e.g. `pnpm audit`, <https://pnpm.io/cli/audit>). The command is built into the package manager: do not add a root script named `audit`, the built-in command would hide it. Fix what can be fixed and tell the user about the rest. If the audit cannot run (e.g. the registry is not reachable), say so; never skip it silently.
 - Only allow install scripts for the packages that need them.
 - A static site without a backend still gets security headers through its hosting configuration when hosting is prepared.
 
@@ -186,9 +203,9 @@ Applies when a database is chosen.
   | `e2e` | run the end-to-end tests |
   | `lint` | check the code style |
   | `format` | format all files |
-  | `audit` | check the dependencies for known security problems |
 
 - If there is a database, add `db:migrate` (apply all open database migrations) in the same style.
+- Checking the dependencies for known security problems needs no script: the package manager has it built in (`pnpm audit`). List it in the README table next to the scripts.
 - The user only needs to know `pnpm <script>` (e.g. `pnpm dev`); no tool-specific commands like `nx run-many ...` have to be remembered. The scripts wrap them.
 - No long, cryptic command chains in a script. If a task needs several steps, put them in a small, commented script file (e.g. `scripts/setup-database.mjs`) and call that.
 - The README has a table of all scripts with a one-line explanation each.
@@ -205,6 +222,43 @@ Applies when a database is chosen.
 - Prefer small, focused libraries over large ones that are only partly used.
 - **Whenever a choice costs performance, tell the user before doing it**: what costs performance, roughly how much (e.g. bundle size, load time, server load), and a lighter alternative. This applies to answer options in the questions too: mention it in the option's `description`.
 - Mention performance-relevant trade-offs in the plan (step 5).
+
+### The project carries its own AI instructions
+
+Everything an AI assistant needs to know is committed in the project itself. Whoever clones the project gets it, without this recipe.
+
+- `AGENTS.md` in the project root is the shared file that many AI coding tools read (<https://agents.md>). It contains:
+  - what the app is, in two or three sentences;
+  - the language rule: everything written into the project is English (code, identifiers, comments, commit messages, documentation and the AI files themselves), while the assistant talks to the user in the user's language;
+  - every decision (stack, package manager, repository structure, test frameworks, database tool, CI, hosting, main device, installable app or not) **with its reason in one sentence**, so that a later assistant does not "improve" a deliberate choice such as plain Node.js or "no ORM";
+  - the folder structure;
+  - the table of commands;
+  - the rules;
+  - a section "How to add a feature".
+- The rules are written out so that they can be followed, not only named: "security" alone is useless, the checklist is what counts. Write them as short bullet points.
+- Only what applies to this project: no Angular points in a Vue project, no database rules without a database, no login rules without a login.
+- The file must make sense on its own: no mention of this recipe, its rounds or its steps.
+- `CLAUDE.md` in the project root starts with the line `@AGENTS.md` (this imports the shared file) and then only contains what is specific to Claude Code, e.g. a pointer to the project skill. Never keep the same rule in both files.
+- Length: aim for less than 200 lines in `AGENTS.md`; longer files are followed less reliably. If it does not fit, move the detailed checklist of one area into its own file (e.g. `docs/ai/security.md`). Such a file is not loaded automatically, so the points that always apply stay in `AGENTS.md` in short form, with a line saying when the detailed file must be read.
+- Keep it current, like the `.gitignore`: when a decision changes, a library is added or replaced, a command is added or the folder structure changes, update `AGENTS.md` in the same commit.
+- The files are public: no secrets, no names of persons, no email addresses, no paths of this machine.
+- If a generator created AI instruction files of its own (e.g. `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`), merge them: keep what is useful, never leave two files that contradict each other, and check that `.gitignore` does not exclude them.
+
+"How to add a feature" in `AGENTS.md` is a short checklist:
+
+1. Create a branch `feature/<short-name>`.
+2. Plan first: which files, which new dependencies (with reason, link, and what they cost in performance or security), which database changes.
+3. Build it by the rules: texts through translation keys in every language (English first), responsive, accessible, input checked on the server, a migration for every database change.
+4. Tests: unit tests for the logic, an E2E test for the main path at phone and desktop size.
+5. Update `README.md`, `AGENTS.md` and `.gitignore` if commands, decisions, structure or generated files changed.
+6. Run `lint`, `test`, `build`, `e2e` and the dependency audit, and fix what fails.
+7. Commit on the feature branch. Do not merge or push unless asked.
+
+Project skill for Claude Code: `.claude/skills/new-feature/SKILL.md`, committed, so everyone who opens the project with Claude Code can type `/new-feature`.
+
+- Frontmatter with `name: new-feature` and a `description` that says when to use it.
+- It is short (about 30 lines): ask what the feature should do and for whom if that is not clear, ask choices as clickable questions with a recommended option first, show the plan and wait for the user's OK, then follow "How to add a feature" in `AGENTS.md`.
+- It does not repeat the rules; it points to `AGENTS.md`. It says that the assistant talks to the user in the user's language and writes everything in the project in English.
 
 ## Asking questions
 
@@ -293,6 +347,7 @@ Then **round 1**, one AskUserQuestion call with four questions:
    - Both equally
 
    The app is responsive in every case (fixed rule); the `description` of each option says so. Which one is "(Recommended)" depends on the goal the user described: desktop first for internal tools, mobile first for public websites and apps, both equally if the goal does not say.
+
 ### Step 2: Choose technologies (round 2)
 
 One AskUserQuestion call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
@@ -389,6 +444,8 @@ Before creating any files, summarize in the user's language:
 - everything that costs performance, with a lighter alternative
 - the main security measures that will be built in, and everything that lowers security, with the safer alternative
 - the main device, and whether the app becomes installable (PWA) and what that costs
+- the accessibility target and what will be tested for it
+- the AI files that will be created (`AGENTS.md`, `CLAUDE.md`, the project skill `new-feature`)
 - the planned folder structure
 - the branch name
 - the first steps
@@ -414,27 +471,29 @@ The shell is not interactive, so no command may wait for input:
    - The project needs its own repository. Run `git rev-parse --show-toplevel` inside the new folder: if the result is not the project folder itself (a generator skips `git init` when it runs inside another repository), run `git init -b main` there.
    - If the project folder lies inside another git repository, add the folder to that outer repository's `.gitignore`.
    - Make sure the first branch is called `main`, commit the generated skeleton there, then create the working branch.
-3. Set up formatter, linter and `.gitignore`, and the simple root scripts (`dev`, `build`, `test`, `e2e`, `lint`, `format`, `audit`).
+3. Set up formatter, linter and `.gitignore`, and the simple root scripts (`dev`, `build`, `test`, `e2e`, `lint`, `format`).
 4. If the app has configuration values: `.env` in `.gitignore`, a committed `.env.example`, and one config module that checks the values at startup.
 5. Set up security as the security rule says. With a backend: input validation, security headers, CORS, request limits and error handling, before the first endpoint is written.
 6. Set up i18n with English as default language, plus translation files for the other chosen languages.
 7. If a database was chosen: set up the database tool, the schema, the first migration and the `db:migrate` script.
-8. Build a small working example page (responsive, designed for the main device first, with a language switcher) and, if there is a backend, one example endpoint. If an installable app (PWA) was chosen, set it up now as the responsive rule says.
-9. Set up the unit test framework and the E2E test framework, each with at least one test for the example, plus the tests the security rule asks for. The E2E test runs at a phone-sized and at a desktop-sized viewport.
-10. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build`, `e2e` and `audit` through the root scripts. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
+8. Build a small working example page (responsive, accessible, designed for the main device first, with a language switcher) and, if there is a backend, one example endpoint. If an installable app (PWA) was chosen, set it up now as the responsive rule says.
+9. Set up the unit test framework and the E2E test framework, each with at least one test for the example, plus the tests the security rule and the accessibility rule ask for. The E2E test runs at a phone-sized and at a desktop-sized viewport.
+10. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build` and `e2e` through the root scripts, and the package manager's audit command. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
 11. Prepare hosting according to the round 1 answer. Only create files, never deploy:
     - **Local only** or **not sure yet**: nothing extra; the README says that deployment is not set up yet.
     - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
     - **Cloud hosting**: the configuration file of the provider chosen in round 5.
 12. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
-13. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, main device, installable app or not, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, responsive design, E2E tests, unit tests, git branch, .gitignore, secrets, security, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
-14. Verify: run `lint`, `test`, `build`, `e2e` and `audit` once (the E2E runner starts the app itself). Fix problems before finishing.
+13. Write the AI instructions as the rule "The project carries its own AI instructions" says: `AGENTS.md`, a `CLAUDE.md` that imports it, and the project skill `.claude/skills/new-feature/SKILL.md`. Check `AGENTS.md` against the list of fixed rules of this recipe: every rule that applies to the project must be in it as text.
+14. Verify: run `lint`, `test`, `build` and `e2e` once (the E2E runner starts the app itself), and the package manager's audit command. Fix problems before finishing.
 15. Check `git status` against the `.gitignore` rule, then commit on the working branch.
 
 ### Step 7: Wrap up
 
-Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step.
+Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step. Mention the AI files: `AGENTS.md` holds the rules for every AI tool, and `/new-feature` starts the next feature in Claude Code.
 
 Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, cloud configuration that was never deployed, or installing and offline use of a PWA.
 
 For security, list what was built in and the result of the audit. Do not call the app "secure": say that no security review or penetration test was done, and name what is still open (e.g. HTTPS depends on the hosting).
+
+For accessibility, say which automated checks ran. Do not call the app "accessible": say that no test with a screen reader and no test with real users was done.
