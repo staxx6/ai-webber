@@ -48,7 +48,7 @@ GitHub Copilot reads the same file, but from other folders. This has not been tr
 - The folder must be called `new-webapp`, exactly like `name` in the file. Otherwise Copilot does not load the skill and shows no error.
 - Start it with `/new-webapp` in the chat, or just say that you want to build a new web app.
 - The recipe asks its questions with the assistant's tool for clickable questions. Where there is none, it asks them as numbered lists in the chat.
-- The file is long: about 380 lines and roughly 9,500 tokens, almost twice the 5,000 tokens that the [Agent Skills specification](https://agentskills.io/specification) recommends. It may be followed less reliably than a short skill.
+- The file is long: about 365 lines and roughly 9,300 tokens, almost twice the 5,000 tokens that the [Agent Skills specification](https://agentskills.io/specification) recommends. It may be followed less reliably than a short skill.
 
 ## Use
 
@@ -77,7 +77,7 @@ The project is created as a new subfolder of the current folder.
 | 4 | Additional languages, i18n library, database, login | [Transloco](https://jsverse.gitbook.io/transloco), [SQLite](https://sqlite.org) |
 | 5 | Database access, who may use the API, installable app (PWA), cloud provider (only if they apply) | depends on the earlier answers |
 
-Every answer that names a third-party tool shows the tool's official link, so you can read up on it before choosing. The plan and the README of the new project list the links of the chosen tools again.
+Every answer that names a third-party tool shows the tool's official link, so you can read up on it before choosing. The links are not stored in the recipe: Claude determines and checks them at the moment it asks, which needs an internet connection and a few seconds per round. The plan and the README of the new project list the links of the chosen tools again.
 
 For the backend, plain Node.js without a framework is recommended for prototypes and small apps, and NestJS for larger ones.
 

@@ -234,20 +234,9 @@ Ask all questions in fixed rounds, with the assistant's own tool for clickable q
 - Every multi-select question has an explicit "none" option, so the user never has to type that.
 - The field names used here (`header`, `label`, `description`, `multiSelect`) and these limits are those of Claude Code's tool: max 4 questions per call, 2–4 options per question, `header` max 12 characters; "Other" with free text is added automatically. With another assistant, use the matching fields and limits of its tool.
 - **Links:** every option that names a third-party tool ends its `description` with the tool's official link as a plain URL (e.g. `... https://playwright.dev`), never in the `label` and not in a text message before the question: the user may only see the question dialog while choosing.
-- Take the link from the list below. For any other tool (e.g. UI libraries for React, Vue or Svelte, cloud and login providers), look up its official website when asking; for an npm package, `npm view <package> homepage` shows it. If no official site can be confirmed, use `https://www.npmjs.com/package/<name>`.
-
-Checked links:
-
-- Frameworks: Angular <https://angular.dev>, Next.js (React) <https://nextjs.org>, Nuxt (Vue) <https://nuxt.com>, SvelteKit (Svelte) <https://svelte.dev/docs/kit>
-- Backend: Node.js <https://nodejs.org>, NestJS <https://nestjs.com>, Express <https://expressjs.com>, OpenAPI <https://openapis.org>
-- Tests: Playwright <https://playwright.dev>, Cypress <https://www.cypress.io>, WebdriverIO <https://webdriver.io>, Vitest <https://vitest.dev>, Jest <https://jestjs.io>
-- UI: Angular Material <https://material.angular.dev>, PrimeNG <https://primeng.dev>, Tailwind CSS <https://tailwindcss.com>
-- Packages and repository: pnpm <https://pnpm.io>, pnpm workspaces <https://pnpm.io/workspaces>, npm <https://docs.npmjs.com>, Yarn <https://yarnpkg.com>, Nx <https://nx.dev>
-- CI: GitHub Actions <https://docs.github.com/en/actions>, GitLab CI <https://docs.gitlab.com/ci/>, Azure Pipelines <https://learn.microsoft.com/en-us/azure/devops/pipelines/>
-- i18n: Transloco <https://jsverse.gitbook.io/transloco>, @angular/localize <https://angular.dev/guide/i18n>
-- Database: SQLite <https://sqlite.org>, Node.js built-in SQLite module <https://nodejs.org/api/sqlite.html>, PostgreSQL <https://www.postgresql.org>, Supabase <https://supabase.com>, Drizzle <https://orm.drizzle.team>, Prisma <https://www.prisma.io>, TypeORM <https://typeorm.io>
-- Login: Auth0 <https://auth0.com>, Microsoft Entra ID <https://learn.microsoft.com/en-us/entra/>
-- Other: Docker <https://www.docker.com>, Prettier <https://prettier.io>, ESLint <https://eslint.org>
+- The links are not stored in this recipe: determine them when asking. Before each round, collect the official website of every third-party tool the round offers and check them all in one parallel batch: request each address and accept it only if it answers and the page title names the tool. Follow redirects and show the final address. A candidate may come from what you know or, for an npm package, from `npm view <package> homepage`; it only counts once it is checked.
+- Show only checked links. If a link cannot be checked (e.g. no network), use `https://www.npmjs.com/package/<name>` for an npm package; otherwise leave the link out and say so.
+- Keep the checked links of the chosen tools for the plan and the project README; do not check them twice.
 
 ## Steps
 
