@@ -79,10 +79,11 @@ These are never asked. They hold for every project the recipe creates.
 - **A git branch for all work**, with the bare framework skeleton as the first commit on `main`.
 - **A maintained `.gitignore`**, checked before every commit.
 - **No secrets in the code**: configuration lives in `.env`, with a committed `.env.example`.
+- **Security by default**: input validation, parameterized queries, security headers, strict CORS, request limits and a dependency audit are built in from the first commit. Security wins over convenience and performance, and Claude tells you before doing anything that lowers it. The recipe never claims the result is "secure": it reports what was done and what was not checked.
 - **Database changes only through migrations.**
 - **Latest stable versions**, looked up at creation time instead of taken from memory.
 - **Framework best practices** of the installed version, for example zoneless Angular with signals.
-- **Simple scripts**: `dev`, `build`, `test`, `e2e`, `lint` and `format` are all you need to remember.
+- **Simple scripts**: `dev`, `build`, `test`, `e2e`, `lint`, `format` and `audit` are all you need to remember.
 - **Performance**: built in from the start, and Claude tells you before doing anything that costs performance.
 
 ## Requirements

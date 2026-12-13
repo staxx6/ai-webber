@@ -75,6 +75,47 @@ Readable code takes priority over short or clever code.
 - Secrets are never printed to logs.
 - Use built-in env loading where it exists (e.g. Node's `--env-file`, the framework's config module) before adding a library for it.
 
+### Security by default
+
+Every app is built as secure as possible from the first commit. Security is never asked and never optional.
+
+- **Security wins.** If security conflicts with convenience, with "as few dependencies as possible" or with performance, choose the secure way and tell the user what it costs.
+- Follow the security guide of each framework in the installed version and the OWASP guidance. Look them up instead of relying on memory:
+  - OWASP Top 10: <https://owasp.org/www-project-top-ten/>
+  - OWASP Cheat Sheets: <https://cheatsheetseries.owasp.org>
+  - Angular security guide: <https://angular.dev/best-practices/security>
+  - Node.js security best practices: <https://nodejs.org/learn/getting-started/security-best-practices>
+- **Whenever a choice lowers security, tell the user before doing it**: what the risk is and the safer alternative. This applies to answer options in the questions too: mention it in the option's `description`. The recommended option is never the less secure one.
+- Never write your own cryptography, password hashing, session or token handling. Use the platform's built-in functions (e.g. `node:crypto`) or an established, maintained library.
+- Never call the app "secure". Say what was done and what was not checked (see step 7).
+
+Always, for every app:
+
+- Never switch off the framework's protection against script injection. Angular: no `bypassSecurityTrust...`, no `innerHTML` with content that comes from users or from outside.
+- No `eval`, no code built from strings.
+- Dependencies: check them for known vulnerabilities after installing and in CI, with the package manager's audit command (e.g. `pnpm audit`, <https://pnpm.io/cli/audit>), wrapped in a root script `audit`. Fix what can be fixed and tell the user about the rest. If the audit cannot run (e.g. the registry is not reachable), say so; never skip it silently.
+- Only allow install scripts for the packages that need them.
+- A static site without a backend still gets security headers through its hosting configuration when hosting is prepared.
+
+When there is a backend. A framework such as NestJS brings parts of this; with plain Node.js and without an ORM **nothing is protected by default**, so every point is written by hand, in one small, documented module each:
+
+- Validate every input on the server (type, length, format, allowed values) before it is used, and reject everything else with a clear error. Checks in the browser are for comfort only.
+- Database access only with parameterized queries. Never build SQL from strings that contain input.
+- Limits: a maximum request body size, request timeouts, and rate limiting for login and for endpoints that write.
+- Security headers on every response: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, a rule against framing (`frame-ancestors`), and `Strict-Transport-Security` in production.
+- CORS: only the app's own origins are allowed, never `*`.
+- Errors: the client gets a short message without stack trace, SQL or file paths. Details go to the server log, without secrets and without personal data.
+- Deny by default: every endpoint decides on the server who may call it.
+- Least privilege: the database user only has the rights the app needs. An app that only runs locally listens on `localhost`, not on all network interfaces.
+
+Only when chosen:
+
+- **Login**: prefer an established provider or library over an own implementation. Passwords are only stored hashed with a current password hashing algorithm (check the OWASP cheat sheet for the current recommendation). Sessions live in `HttpOnly`, `Secure`, `SameSite` cookies, not in `localStorage`. Protect against CSRF. Limit login attempts.
+- **File upload**: check type and size on the server, generate the file name on the server, store files outside the folder that is served to the browser.
+- **Hosting**: HTTPS only. A Docker image runs as a non-root user and contains no secrets and no development dependencies.
+
+Tests: at least one test shows that invalid input is rejected and one that the security headers are set. If there is a login, one test shows that a protected endpoint refuses a request without login.
+
 ### Database changes only through migrations
 
 Applies when a database is chosen.
@@ -123,6 +164,7 @@ Applies when a database is chosen.
   | `e2e` | run the end-to-end tests |
   | `lint` | check the code style |
   | `format` | format all files |
+  | `audit` | check the dependencies for known security problems |
 
 - If there is a database, add `db:migrate` (apply all open database migrations) in the same style.
 - The user only needs to know `pnpm <script>` (e.g. `pnpm dev`); no tool-specific commands like `nx run-many ...` have to be remembered. The scripts wrap them.
@@ -156,7 +198,7 @@ Ask all questions with the AskUserQuestion tool (clickable answers), in fixed ro
 
 The user should be able to read up on every tool that is offered.
 
-- Every option that names a third-party tool ends its `description` with the tool's official link as a plain URL (e.g. "... https://playwright.dev"). The link goes into the `description`, never into the `label`. Do not put the links into a text message before the question instead: the user may only see the question dialog while choosing.
+- Every option that names a third-party tool ends its `description` with the tool's official link as a plain URL (e.g. `... https://playwright.dev`). The link goes into the `description`, never into the `label`. Do not put the links into a text message before the question instead: the user may only see the question dialog while choosing.
 - Take the link from the table below. For a tool that is not in the table (e.g. UI libraries for React, Vue or Svelte, cloud providers, login providers), look up its official website when asking; for an npm package, `npm view <package> homepage` shows it. Never write a URL from memory. If no official site can be confirmed, use `https://www.npmjs.com/package/<name>`.
 - The plan (step 5) lists every chosen tool with its link, and the project README gets a table of the tools used with their links (step 6).
 
@@ -283,7 +325,10 @@ One AskUserQuestion call with four questions:
   - PostgreSQL — for larger public apps with many users
   - Hosted service (e.g. Supabase, Azure SQL)
   - No database
-- **Login**, only if "Login" was selected: simple own login, external provider (e.g. Auth0, Entra ID), framework-specific solution.
+- **Login** (header "Login"), only if "Login" was selected. Recommend the first option that fits the project; the own login is never the recommended one (security rule), and its `description` names the risk.
+  - External provider (e.g. Auth0, Entra ID) — passwords are never stored in the app
+  - Established login library for the chosen backend — look up the current one
+  - Simple own login — least secure: passwords, sessions and resets are our own responsibility
 
 **Round 5.** Follow-up questions that depend on earlier answers. Skip the round if none applies:
 
@@ -309,6 +354,7 @@ Before creating any files, summarize in the user's language:
 - the test frameworks, the database tool, the CI system and what will be prepared for hosting
 - the main framework best practices that will be applied
 - everything that costs performance, with a lighter alternative
+- the main security measures that will be built in, and everything that lowers security, with the safer alternative
 - the planned folder structure
 - the branch name
 - the first steps
@@ -334,24 +380,27 @@ The shell is not interactive, so no command may wait for input:
    - The project needs its own repository. Run `git rev-parse --show-toplevel` inside the new folder: if the result is not the project folder itself (a generator skips `git init` when it runs inside another repository), run `git init -b main` there.
    - If the project folder lies inside another git repository, add the folder to that outer repository's `.gitignore`.
    - Make sure the first branch is called `main`, commit the generated skeleton there, then create the working branch.
-3. Set up formatter, linter and `.gitignore`, and the simple root scripts (`dev`, `build`, `test`, `e2e`, `lint`, `format`).
+3. Set up formatter, linter and `.gitignore`, and the simple root scripts (`dev`, `build`, `test`, `e2e`, `lint`, `format`, `audit`).
 4. If the app has configuration values: `.env` in `.gitignore`, a committed `.env.example`, and one config module that checks the values at startup.
-5. Set up i18n with English as default language, plus translation files for the other chosen languages.
-6. If a database was chosen: set up the database tool, the schema, the first migration and the `db:migrate` script.
-7. Build a small working example page (with a language switcher) and, if there is a backend, one example endpoint.
-8. Set up the unit test framework and the E2E test framework, each with at least one test for the example.
-9. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build` and `e2e` through the root scripts. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
-10. Prepare hosting according to the round 1 answer. Only create files, never deploy:
+5. Set up security as the security rule says. With a backend: input validation, security headers, CORS, request limits and error handling, before the first endpoint is written.
+6. Set up i18n with English as default language, plus translation files for the other chosen languages.
+7. If a database was chosen: set up the database tool, the schema, the first migration and the `db:migrate` script.
+8. Build a small working example page (with a language switcher) and, if there is a backend, one example endpoint.
+9. Set up the unit test framework and the E2E test framework, each with at least one test for the example, plus the tests the security rule asks for.
+10. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build`, `e2e` and `audit` through the root scripts. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
+11. Prepare hosting according to the round 1 answer. Only create files, never deploy:
     - **Local only** or **not sure yet**: nothing extra; the README says that deployment is not set up yet.
     - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
     - **Cloud hosting**: the configuration file of the provider chosen in round 5.
-11. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
-12. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, E2E tests, unit tests, git branch, .gitignore, secrets, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
-13. Verify: run `lint`, `test`, `build` and `e2e` once (the E2E runner starts the app itself). Fix problems before finishing.
-14. Check `git status` against the `.gitignore` rule, then commit on the working branch.
+12. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
+13. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, E2E tests, unit tests, git branch, .gitignore, secrets, security, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
+14. Verify: run `lint`, `test`, `build`, `e2e` and `audit` once (the E2E runner starts the app itself). Fix problems before finishing.
+15. Check `git status` against the `.gitignore` rule, then commit on the working branch.
 
 ### Step 7: Wrap up
 
 Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step.
 
 Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, or cloud configuration that was never deployed.
+
+For security, list what was built in and the result of the audit. Do not call the app "secure": say that no security review or penetration test was done, and name what is still open (e.g. HTTPS depends on the hosting).
