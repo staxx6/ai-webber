@@ -56,11 +56,11 @@ The project is created as a new subfolder of the current folder.
 
 | Round | Questions | Recommended by default |
 | --- | --- | --- |
-| 1 | Type of app, extra features, where it should run | depends on the app |
+| 1 | Type of app, extra features, where it should run, main device (desktop or mobile first) | depends on the app |
 | 2 | Web framework, backend, E2E tests, unit tests | [Angular](https://angular.dev), [Node.js](https://nodejs.org), [Playwright](https://playwright.dev), [Vitest](https://vitest.dev) |
 | 3 | Component library, package manager, repository structure, CI | [Angular Material](https://material.angular.dev), [pnpm](https://pnpm.io), monorepo with [Nx](https://nx.dev), CI matching your code host |
 | 4 | Additional languages, i18n library, database, login | [Transloco](https://jsverse.gitbook.io/transloco), [SQLite](https://sqlite.org) |
-| 5 | Database access, cloud provider (only if they apply) | depends on the backend |
+| 5 | Database access, installable app (PWA), cloud provider (only if they apply) | depends on the earlier answers |
 
 Every answer that names a third-party tool shows the tool's official link, so you can read up on it before choosing. The plan and the README of the new project list the links of the chosen tools again.
 
@@ -75,6 +75,7 @@ These are never asked. They hold for every project the recipe creates.
 - **English only** in code, comments, commit messages and documentation.
 - **Human-readable, documented code**: descriptive names, small functions, a doc comment on everything exported, as few dependencies as possible.
 - **Internationalization from day one**: English first, no hard-coded user-facing text.
+- **Responsive by default**: every app works from a phone to a wide desktop screen and is tested at both sizes. The main-device question only decides what is designed first.
 - **End-to-end tests and unit tests** from the start.
 - **A git branch for all work**, with the bare framework skeleton as the first commit on `main`.
 - **A maintained `.gitignore`**, checked before every commit.

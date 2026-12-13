@@ -35,10 +35,32 @@ Readable code takes priority over short or clever code.
 - No user-facing text is hard-coded in templates or code; all texts go through translation keys.
 - Further languages are added after English (ask which ones, see round 4).
 
-### End-to-end tests are always included
+### Responsive by default
 
+Every app is responsive. This is never asked; the "main device" question in round 1 only decides what is designed first, never whether the other screen sizes work.
+
+- The app works on every screen size, from a phone (320 px wide) to a wide desktop screen: no horizontal scrolling of the page, no cut-off content, text readable without zooming.
+- The layout is done in CSS (flexbox, grid, relative units, media or container queries), not with fixed pixel widths and not with JavaScript that measures the window.
+- The page has the viewport meta tag and never blocks zooming.
+- Everything can be used by touch: targets are large enough (about 44 by 44 px) and nothing is reachable only by hovering.
+- Wide content (tables, code, charts) gets its own solution on small screens, e.g. scrolling inside the element or a card layout.
+- Images and media scale with their container.
+- Main device "mobile first": write the styles for the small screen first and extend them for larger ones. "Desktop first": the dense desktop layout comes first, and the small screen still gets a complete, usable layout.
+- Guide: <https://web.dev/learn/design>
+- Tests: the E2E test of the example page runs at a phone-sized and at a desktop-sized viewport (e.g. Playwright projects, <https://playwright.dev/docs/emulation>) and checks that the page does not scroll horizontally.
+
+Installable app (PWA), only when chosen in round 5:
+
+- Use the framework's official solution and check that it works with the installed version and with the other rules (Angular: the Angular service worker, <https://angular.dev/ecosystem/service-workers>, with zoneless change detection). General guides: <https://web.dev/learn/pwa> and <https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps>.
+- "Installable" means a web app manifest, icons and a service worker, so the app can be put on the home screen.
+- "Offline" means that the app itself and content that was already loaded can be read without internet. Changes made offline are **not** saved and synchronized later. If the user wants that, say that it is considerable extra work and plan it as its own feature.
+- The service worker never stores answers that contain personal data or data behind a login, unless the user was told the risk and agreed (security rule).
+- Updates: decide how users get a new version (e.g. on the next visit) and describe it in the README.
+- A service worker only runs in a production build, over HTTPS or on `localhost`. Test installing and offline use against the production build. If that cannot be tested on this machine, say so in step 7.
+
+### End-to-end tests are always included
 - Every application gets E2E tests from the start; the framework is asked in round 2.
-- At least one E2E test covers the example page, including switching the language.
+- At least one E2E test covers the example page, including switching the language, at a phone-sized and at a desktop-sized viewport (see "Responsive by default").
 - E2E tests run with one documented command (e.g. `pnpm e2e`, in Nx `pnpm nx e2e web-e2e`).
 
 ### Unit tests are always included
@@ -248,7 +270,7 @@ The user should be able to read up on every tool that is offered.
 
 First ask in one sentence (plain text, no tool): **What should the application do, and who is it for?**
 
-Then **round 1**, one AskUserQuestion call with three questions:
+Then **round 1**, one AskUserQuestion call with four questions:
 
 1. **Type of application** (single select, header "Type")
    - Static website (info, portfolio, landing page)
@@ -265,7 +287,12 @@ Then **round 1**, one AskUserQuestion call with three questions:
    - Own server / company server
    - Cloud hosting (e.g. Vercel, Netlify, Azure)
    - Not sure yet
+4. **Which device is it mainly used on?** (single select, header "Main device")
+   - Desktop first — e.g. internal tools with large tables and forms
+   - Mobile first — e.g. public pages and apps that are used on the go
+   - Both equally
 
+   The app is responsive in every case (fixed rule); the `description` of each option says so. Which one is "(Recommended)" depends on the goal the user described: desktop first for internal tools, mobile first for public websites and apps, both equally if the goal does not say.
 ### Step 2: Choose technologies (round 2)
 
 One AskUserQuestion call with up to four questions. Defaults are recommended first unless the project clearly needs something else; if you deviate from a default, say why.
@@ -339,6 +366,12 @@ One AskUserQuestion call with four questions:
   - No ORM — plain SQL through the database driver, plus a small migration script
 
   Which one is "(Recommended)" depends on the backend: "No ORM" for plain Node.js with SQLite (Node's built-in `node:sqlite` module needs no package; check that it works on this machine first), Drizzle otherwise.
+- **Installable app (PWA)** (header "PWA"), only if "Mobile first" was chosen in round 1:
+  - No, a normal website — nothing extra; recommended unless the goal mentions installing or offline use
+  - Installable — icon on the home screen; needs a manifest, icons and a service worker (some extra code and a longer first load)
+  - Installable and readable offline — also keeps loaded content available without internet; more code and more testing
+
+  Name the costs in each `description` (performance rule). If the app has a login, the offline option stores data on the device: its `description` names that risk and it is never the recommended option (security rule).
 - **Cloud provider** (header "Cloud"), only if "Cloud hosting" was chosen in round 1. Offer only providers that fit the stack: pure static hosts do not fit an app with its own backend server.
 
 ### Step 5: Confirm the plan
@@ -355,6 +388,7 @@ Before creating any files, summarize in the user's language:
 - the main framework best practices that will be applied
 - everything that costs performance, with a lighter alternative
 - the main security measures that will be built in, and everything that lowers security, with the safer alternative
+- the main device, and whether the app becomes installable (PWA) and what that costs
 - the planned folder structure
 - the branch name
 - the first steps
@@ -385,15 +419,15 @@ The shell is not interactive, so no command may wait for input:
 5. Set up security as the security rule says. With a backend: input validation, security headers, CORS, request limits and error handling, before the first endpoint is written.
 6. Set up i18n with English as default language, plus translation files for the other chosen languages.
 7. If a database was chosen: set up the database tool, the schema, the first migration and the `db:migrate` script.
-8. Build a small working example page (with a language switcher) and, if there is a backend, one example endpoint.
-9. Set up the unit test framework and the E2E test framework, each with at least one test for the example, plus the tests the security rule asks for.
+8. Build a small working example page (responsive, designed for the main device first, with a language switcher) and, if there is a backend, one example endpoint. If an installable app (PWA) was chosen, set it up now as the responsive rule says.
+9. Set up the unit test framework and the E2E test framework, each with at least one test for the example, plus the tests the security rule asks for. The E2E test runs at a phone-sized and at a desktop-sized viewport.
 10. If a CI system was chosen: add its workflow file. On every push and pull request it installs with the pinned Node.js and package manager versions, then runs `lint`, `test`, `build`, `e2e` and `audit` through the root scripts. A fresh checkout has no `.env`, no database and no test browsers, so the workflow must first provide the config values (test values from `.env.example` or CI variables, never real secrets in the file), run `db:migrate` and install the E2E browsers.
 11. Prepare hosting according to the round 1 answer. Only create files, never deploy:
     - **Local only** or **not sure yet**: nothing extra; the README says that deployment is not set up yet.
     - **Own server**: a `Dockerfile` (multi-stage build, small final image) and `.dockerignore`, plus a compose file if there is more than one service. Check `docker --version`; build the image once if Docker is installed.
     - **Cloud hosting**: the configuration file of the provider chosen in round 5.
 12. Write `README.md` (English): what it is, how to start it, the table of scripts, how to run the tests, how configuration and `.env` work, how to deploy, how it is structured, and a table of the third-party tools used (name, what it is used for, official link).
-13. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, E2E tests, unit tests, git branch, .gitignore, secrets, security, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
+13. Write a project `CLAUDE.md` (English) containing the decisions taken (stack, package manager, test frameworks, database tool, CI, hosting, main device, installable app or not, folder structure) and every fixed rule from this recipe (English only, readable code, i18n, responsive design, E2E tests, unit tests, git branch, .gitignore, secrets, security, migrations, latest versions, framework best practices, simple scripts, performance), so later sessions follow them.
 14. Verify: run `lint`, `test`, `build`, `e2e` and `audit` once (the E2E runner starts the app itself). Fix problems before finishing.
 15. Check `git status` against the `.gitignore` rule, then commit on the working branch.
 
@@ -401,6 +435,6 @@ The shell is not interactive, so no command may wait for input:
 
 Tell the user in their language: how to start the project, how to run the tests, what was created, which branch is active, and a sensible next step.
 
-Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, or cloud configuration that was never deployed.
+Say plainly what was not verified on this machine, e.g. the CI workflow (it only runs after a push), a Docker image that could not be built, cloud configuration that was never deployed, or installing and offline use of a PWA.
 
 For security, list what was built in and the result of the audit. Do not call the app "secure": say that no security review or penetration test was done, and name what is still open (e.g. HTTPS depends on the hosting).
